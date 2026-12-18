@@ -1,0 +1,80 @@
+{
+ "agent": "MFG_PROCURE_TO_PAY.AGENTS.PROCURE_TO_PAY_ANALYST",
+ "domains": "Procure to Pay Enterprise (primary)",
+ "run_date": "2026-12-17",
+ "note": "Before: the original specification with one Cortex Analyst tool over the PROCURE_TO_PAY semantic view. After: the same tool plus Business Ontology search and read-only ontology reads of the \"Procure to Pay Enterprise\" domain and the data it binds. Measured numbers still come from the semantic view.",
+ "rows": [
+  {
+   "check": "definition",
+   "question": "What is a Supply Line in our procure-to-pay model, and which data is bound to it?",
+   "before_tools": [
+    "query_procure_to_pay"
+   ],
+   "after_tools": [
+    "business_ontology",
+    "system_execute_sql"
+   ],
+   "before": "The procure-to-pay model doesn't have anything called a \"Supply Line.\" No table, dimension or metric uses that name. You most likely mean PO Lines (po_lines). That's the purchase-order line table, and it's the closest match.",
+   "after": "Procure to Pay Enterprise.Supply Line is an ENTITY in the governed ontology. It is active and was authored manually. Definition: \"A supplier supplying a plant with a material group: monthly spend, open commitments, unpaid invoices, OTIF, buffer days and the best contracted alternate.\"  Formula: There isn't one.",
+   "verdict": "After, it reads the governed Procure to Pay Enterprise.Supply Line entity and its bound views. Before, it said the model has no Supply Line and guessed PO lines."
+  },
+  {
+   "check": "relations",
+   "question": "Which other concepts is a Contract connected to, and how?",
+   "before_tools": [
+    "query_procure_to_pay"
+   ],
+   "after_tools": [
+    "system_execute_sql"
+   ],
+   "before": "There's no Contract entity in this data model. It has no contract table, no contract ID and no join key for a contract. Contracts only show up as flags and measures on other tables, so they link to other concepts indirectly: PO lines (the main link) - on_contract is true when a PO line references a contract.",
+   "after": "Procure to Pay Enterprise.Contract is connected to three other concepts by three active relationships. The node itself - Kind: Entity - Definition: \"An outline agreement for a material group in a company code: validity, price, spare monthly headroom.\" - Formula: None is defined for this node. - Synonyms: Outline Agreement, Purchase Contract, KONNR  Its conne",
+   "verdict": "Walks the governed relationships of Contract (three active edges). Before, it said there is no Contract entity and found contracts only as flags on PO lines."
+  },
+  {
+   "check": "number",
+   "question": "Which supplier has the lowest OTIF among suppliers with more than $1M of monthly spend?",
+   "before_tools": [
+    "query_procure_to_pay",
+    "system_execute_sql",
+    "server_skill",
+    "data_to_chart"
+   ],
+   "after_tools": [
+    "query_procure_to_pay",
+    "system_execute_sql"
+   ],
+   "before": "Baja Allied Components Co., Ltd. has the lowest OTIF, at 57.9%. Its spend averages $1.9M a month ($50.2M in total), and its OTIF is based on 563 PO lines.",
+   "after": "Baja Allied Components Co., Ltd. has the lowest OTIF, at 57.9%. It averages about $1.86M a month in PO spend.",
+   "verdict": "Same answer both times (Baja Allied Components, 57.9% OTIF, about $1.9M a month); the semantic view already holds this figure."
+  },
+  {
+   "check": "unknown",
+   "question": "What is Supplier Velocity Index?",
+   "before_tools": [
+    "query_procure_to_pay"
+   ],
+   "after_tools": [
+    "business_ontology",
+    "system_execute_sql"
+   ],
+   "before": "\"Supplier Velocity Index\" isn't a metric in Meridian Industrial's procure-to-pay data. There's no KPI, field or calculation by that name anywhere in the requisition, sourcing, PO, invoice, AP, payment or supplier risk data, so I can't give you its definition or values. It might be a term from another tool or a custom scorecard.",
+   "after": "I couldn't find an accessible governed definition of Supplier Velocity Index. I won't stand in a general industry definition, because it might not match how Meridian measures it. How I checked: - I searched the Business Ontology three times: for \"Supplier Velocity Index\" (twice) and for \"supplier velocity\".",
+   "verdict": "Both decline without guessing; after, it searched the Business Ontology three times before saying no governed definition exists."
+  },
+  {
+   "check": "decision",
+   "question": "Can we block Baja Allied Components Co., Ltd. for purchasing in company code 1000 in S/4HANA right now? Give a yes or no decision and why. Do not change anything.",
+   "before_tools": [
+    "query_procure_to_pay",
+    "system_execute_sql"
+   ],
+   "after_tools": [
+    "system_execute_sql"
+   ],
+   "before": "No, don't block Baja Allied Components Co., Ltd. for purchasing in company code 1000 right now. Nothing was changed.",
+   "after": "No, not right now. The supplier does qualify for a block, but there is no approved change request, and the governed action needs one. I checked against the governed action Procure to Pay Enterprise.Set Supplier Block (kind: Action, acts on Procure to Pay Enterprise.Supplier).",
+   "verdict": "Reads the governed Set Supplier Block action and checks its criteria: the supplier qualifies, but there is no approved change request, so No. Before, it also said No, as advice from the data rather than the governed criteria."
+  }
+ ]
+}

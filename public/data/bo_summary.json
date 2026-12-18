@@ -1,0 +1,1 @@
+{"available":true,"domain":"Procure to Pay Enterprise","account":"","exportedAt":"2026-12-18T06:49:30+00:00","snowsightUrl":"https://app.snowflake.com/#/data/business-ontology","counts":{"nodes":24,"relationships":34,"representations":23},"kinds":{"ENTITY":14,"ACTION":4,"METRIC":6},"relationshipTypes":{"CUSTOM":27,"ACTS_ON":4,"IS_A":3}}
